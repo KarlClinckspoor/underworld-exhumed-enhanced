@@ -19,6 +19,7 @@
 #include "sound/mt32roms.h"
 #include "sys/enhance.h"
 #include "sys/cheat.h"
+#include "sys/mods.h"
 #include "sys/inscript.h"
 #include "ui/settings.h"
 
@@ -197,6 +198,11 @@ static const char help_text[] =
     "                         holding it or GOG's game.gog; found by itself when not given\n"
     "                         ($UW2PORT_DATA, the last folder used, GOG's install folders)\n"
     "  --home DIR             where saved games and settings go ($UW2PORT_HOME, else ~/.uw2port)\n"
+    "Mods (docs/MODDING.md):\n"
+    "  --start-level N        a new game starts on level N (1 to 80; this run; start-level=\n"
+    "                         in the settings file)\n"
+    "  --start-square X,Y     a new game starts on square X,Y (1 to 62 each; this run;\n"
+    "                         start-square= in the settings file)\n"
     "Enhancements and fixes (off by default; docs/ENHANCEMENTS.md):\n"
     "  --enhance NAME[,NAME]  turn on changes the original game does not have, or fixes for\n"
     "                         its faults, kept until changed; --enhance list lists them\n"
@@ -392,6 +398,8 @@ int main(int argc, char *argv[])
         else if (!strcmp(a, "--ail-log") && i + 1 < argc) ail_log = argv[++i];
         else if (!strcmp(a, "--hw-log") && i + 1 < argc) hw_log = argv[++i];
         else if (!strcmp(a, "-v")) port_trace = 1;
+        else if (!strcmp(a, "--start-level") && i + 1 < argc) port_mods_cl_level(argv[++i]);
+        else if (!strcmp(a, "--start-square") && i + 1 < argc) port_mods_cl_start(argv[++i]);
         else if (!strcmp(a, "--help") || !strcmp(a, "-h")) usage(1);
         else if (a[0] == '-' && a[1] == '-') usage(0);
         /* a folder or file dropped on the program's icon (Windows, Linux) arrives as an argument */
@@ -440,6 +448,12 @@ int main(int argc, char *argv[])
             plat_message(1, "Ultima Underworld II: the game cannot start",
                          "The folder given does not hold the GOG release's UW2.EXE, which this program "
                          "needs. Run it without --data to find or choose the game's folder.");
+        return 1;
+    }
+    /* a mod's start level and square (Exhume's sys/mods.c): after the executable's check, so that
+       a wrong folder is reported as one */
+    if (port_mods_init(home, replay)) {
+        if (interactive) plat_message(1, "Ultima Underworld II: a mod's setting cannot be used", port_mods_error());
         return 1;
     }
     if (interactive) port_config_set(home, "data", absolute(data, abs_buf, sizeof abs_buf));

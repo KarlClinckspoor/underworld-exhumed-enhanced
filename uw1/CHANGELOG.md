@@ -5,6 +5,7 @@ For players. Each release's notes are drafted from here. Releases are tagged `uw
 ## Unreleased
 
 - **Fixed:** a teleport could refuse a destination that has free floor beside it, or put you on a farther square, and do so in one run and not in its replay. The game's search for room near a square never clears part of its table of squares already tried (a fault of the original, in DOS too, where it depends on what the program's stack held). The port now clears the whole table and gives it the room it was short of, so the result is the same every time. In UW1 a teleport onto level 1's square (43,9) was refused before.
+- **New:** for mods of the original game, `--start-level N` (1 to 9) and `--start-square X,Y`, or `start-level=` and `start-square=` in the settings file, set where a new game starts ([MODDING.md](../docs/MODDING.md)). Off unless set. A session played with either is recorded with it, so its recording replays from the same place.
 
 ## 1.0.7 (22 December 2026)
 

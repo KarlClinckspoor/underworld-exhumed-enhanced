@@ -5,7 +5,8 @@
                                    against its golden, and the checks of the enhancements, the
                                    settings screen, movement, the black box and the fix
                                    armour-spells (tools/armourcheck.py), and the search for room
-                                   near a square (tools/searchcheck.py); what the pre-push hook runs
+                                   near a square (tools/searchcheck.py) and a mod's start
+                                   (../tools/modcheck.py); what the pre-push hook runs
     python3 tools/test.py full     make test-full: the gate, both port builds, the goldens made
                                    again from DOS (each session twice, checked identical), every
                                    session against them in the port and in the UBSan build, the
@@ -69,6 +70,16 @@ def blackboxcheck():
                            os.path.join(EXHUME, 'examples', 'uw2', 'exhume.toml')], env=env).returncode
 
 
+def modcheck():
+    """A mod's start level and square (the repository's tools/modcheck.py: docs/MODDING.md), as
+    enhcheck is run."""
+    sys.path.insert(0, here)
+    from exhume import EXHUME
+    env = dict(os.environ, UW2DECOMP=os.path.dirname(here))
+    return subprocess.run([PY, os.path.join(os.path.dirname(root), 'tools', 'modcheck.py'), '--config',
+                           os.path.join(EXHUME, 'examples', 'uw2', 'exhume.toml')], env=env).returncode
+
+
 def ailcheck():
     """The port's music drivers against the real .ADV files: each sound session replayed in the
     port with its logs, then tools/ailcheck.py (replay.py's driver_check)."""
@@ -98,7 +109,8 @@ def main(argv):
                   ('player movement', movecheck, 'port build'),
                   ('the black box', blackboxcheck, 'port build'),
                   ('armour spells', tool('armourcheck.py'), 'port build'),
-                  ('the search for room', tool('searchcheck.py'), 'port build')]
+                  ('the search for room', tool('searchcheck.py'), 'port build'),
+                  ("a mod's start", modcheck, 'port build')]
     else:
         steps += [('port-debug build', tool('portbuild.py', '--debug'), None),
                   ('goldens from DOS, twice each', tool('replay.py', 'golden', 'all'), None),
@@ -112,6 +124,7 @@ def main(argv):
                   ('the black box', blackboxcheck, 'port build'),
                   ('armour spells', tool('armourcheck.py'), 'port build'),
                   ('the search for room', tool('searchcheck.py'), 'port build'),
+                  ("a mod's start", modcheck, 'port build'),
                   ('coverage report', tool('coverage.py'), 'port build')]
     results = []; failed = set(); t0 = time.time()
     for name, cmd, needs in steps:

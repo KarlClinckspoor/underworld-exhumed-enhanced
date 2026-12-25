@@ -88,4 +88,8 @@ enum { ENH_SKIP_INTRO, ENH_WRAP_MENU, ENH_FAST_PANELS, ENH_FREE_HEADING, ENH_SUB
 #define PORT_KEY_LSHIFT 0xBF
 int port_pitch_bound(void);                 /* game/PLAYER.C: the pitch's bound either way */
 
+/* Exhume's sys/mods.c: a mod's start level and square (docs/MODDING.md) */
+#define PORT_NUM_LEVELS 9           /* the start levels a mod may give (map.h's NUM_LEVELS) */
+#define PORT_LEVARK_OFFSETS 2       /* where LEV.ARK's block offsets start (docs/FORMATS.md) */
+
 #endif

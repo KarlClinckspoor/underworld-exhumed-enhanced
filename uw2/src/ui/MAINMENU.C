@@ -34,6 +34,11 @@
 #include "sound.h"
 #include "sys.h"
 #include "ui.h"
+#ifndef __TURBOC__
+#include "event.h"
+#include "object.h"
+#include "player.h"
+#endif
 
 /* name: FM Towns keeps these as statics, so their names are not known. */
 static unsigned char far *opbuf = 0;    /* where gronk_gr puts the next button picture */
@@ -113,6 +118,26 @@ void far draw_start_buttons(int n, struct Button far *b, unsigned char text, int
     }
     mouse_show();
 }
+
+#ifndef __TURBOC__
+/* port-only (Exhume's sys/mods.c, docs/MODDING.md): a mod's start level and square, once the
+   game's own start is made: the game's own level change takes the player there, as a teleport
+   does (ChangeLevel, then find_good_x_and_y and player_setup), so the start is an arrival. With
+   no room near the square new_player_pos kills the player, as after any teleport. */
+static void port_mod_start(void)
+{
+    int level = port_start_level(1);
+    int x = port_start_square(0, 0x13), y = port_start_square(1, 0x30);
+    int ok;
+
+    NewPlayerLevel = level;
+    NewPlayerX = x;
+    NewPlayerY = y;
+    NewPlyFade = 0;
+    ok = new_player_pos();
+    port_start_placed(level, x, y, OBJ_HOMEX(ThePlayer), OBJ_HOMEY(ThePlayer), ok);
+}
+#endif
 
 /* The main menu loop (intro set: play the introduction when there are no saves). Returns
    once a game has been started or restored, with the game screen set up; a restore that
@@ -202,6 +227,10 @@ void far real_start(int intro)
                     load_dl();
                     player_setup(0x13, 0x30, -1);
                     do_level_hacks(1, 0);
+#ifndef __TURBOC__
+                    if (port_mods_active())
+                        port_mod_start();
+#endif
                     preload_cr(0);
                     PreLoadCritPages();
                 }

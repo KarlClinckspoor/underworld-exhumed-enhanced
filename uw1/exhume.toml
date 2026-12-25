@@ -654,7 +654,8 @@ fallrestore = [
 # after the black box (tools/notescheck.py: a note with no 0 in its 50 bytes, issue 7) and the
 # arrival on level 9 (tools/voidcheck.py: the Slasher's null target), and the fix armour-spells
 # (tools/armourcheck.py: the armour the spells add, from the port's armour probe), and the
-# search for room near a square (tools/searchcheck.py: find_good_x_and_y's visited table)
+# search for room near a square (tools/searchcheck.py: find_good_x_and_y's visited table), and a
+# mod's start level and square (../tools/modcheck.py: docs/MODDING.md)
 fast = [
     ["the gate", "{python} {exhume}/tools/gate.py --config {config} check"],
     ["port build", "{python} {exhume}/tools/portbuild.py --config {config}"],
@@ -668,6 +669,7 @@ fast = [
     ["the void", "{python} tools/voidcheck.py --config {config}", "port build"],
     ["armour spells", "{python} tools/armourcheck.py --config {config}", "port build"],
     ["the search for room", "{python} tools/searchcheck.py --config {config}", "port build"],
+    ["a mod's start", "{python} ../tools/modcheck.py --config {config}", "port build"],
 ]
 full = [
     ["the gate", "{python} {exhume}/tools/gate.py --config {config} check"],
@@ -686,5 +688,6 @@ full = [
     ["the void", "{python} tools/voidcheck.py --config {config}", "port build"],
     ["armour spells", "{python} tools/armourcheck.py --config {config}", "port build"],
     ["the search for room", "{python} tools/searchcheck.py --config {config}", "port build"],
+    ["a mod's start", "{python} ../tools/modcheck.py --config {config}", "port build"],
     ["coverage report", "{python} {exhume}/tools/coverage.py --config {config}", "port build"],
 ]
