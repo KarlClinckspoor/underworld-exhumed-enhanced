@@ -30,7 +30,7 @@ extern const char *port_home;
 #endif
 
 /* The rows, in each tab's order; the display rows read each other's values */
-enum { R_MUSIC, R_SPEECH, R_ROMS, R_VOLUME, R_MOUSE, R_LOOK, R_FULL, R_SCALE, R_ASPECT, R_INTEGER, R_FOLDER, R_RECORD, R_START };
+enum { R_MUSIC, R_SPEECH, R_ROMS, R_VOLUME, R_MOUSE, R_LOOK, R_FULL, R_SCALE, R_ASPECT, R_INTEGER, R_FOLDER, R_RECORD, R_START, R_JOURNEY };
 
 /* Window scale offers only the scales whose window fits the display (with 4:3 as it stands) */
 static int scale_limit(void)
@@ -161,6 +161,8 @@ const struct setting port_settings[] = {
     [R_RECORD]  = { .tab = SET_TAB_GAME, .label = "Record sessions", .kind = SET_BOOL, .key = "recording", .def = 1,
                     .restart = 1 },
     [R_START]   = { .tab = SET_TAB_GAME, .label = "Show this at start", .kind = SET_BOOL, .key = "settings-at-start", .def = 1 },
+    [R_JOURNEY] = { .tab = SET_TAB_GAME, .label = "Hero's journey log", .kind = SET_BOOL, .key = "journey", .def = 1,
+                    .restart = 1 },
 };
 const int port_settings_count = (int)(sizeof port_settings / sizeof port_settings[0]);
 

@@ -71,4 +71,14 @@ enum { ENH_SKIP_INTRO, ENH_WRAP_MENU, ENH_FAST_PANELS, ENH_FREE_HEADING, ENH_SUB
 #define PORT_KEY_LSHIFT 0xBF
 int port_pitch_bound(void);                 /* game/PLAYER.C: the pitch's bound either way */
 
+/* The Hero's journey (sys/journey.c): where the player goes and what happens, logged for a map.
+   Called from port-only lines of the game's C; the names in journey.c follow this order. */
+enum { JRN_START, JRN_STEP, JRN_NEW, JRN_SAVE, JRN_RESTORE, JRN_TELEPORT, JRN_LEVEL, JRN_DEATH,
+       JRN_RESURRECT, JRN_JAIL, JRN_DREAM, JRN_WAKE, JRN_ENDING, JRN_KILL, JRN_TALK, JRN_HURT,
+       JRN_LEVELUP, JRN_GET, JRN_LOSE, JRN_COUNT };
+struct Object;
+void port_journey_tick(void);               /* every pass of the main loop */
+void port_journey(int event, int arg);
+void port_journey_npc(int event, struct Object *npc);
+
 #endif

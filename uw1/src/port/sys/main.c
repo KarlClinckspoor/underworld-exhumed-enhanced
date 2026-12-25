@@ -19,6 +19,7 @@
 #include "sound/mt32roms.h"
 #include "sys/enhance.h"
 #include "sys/cheat.h"
+#include "sys/journeylog.h"
 #include "sys/inscript.h"
 #include "ui/settings.h"
 
@@ -232,6 +233,8 @@ static const char help_text[] =
     "  --record               record the session to RECORD.OUT in the home directory (F12 ends it)\n"
     "  --input-script FILE    keys and mouse events at set times, for tests (docs/BUILDING.md)\n"
     "  --replay FILE          replay a recording instead of reading the clock, keyboard and mouse\n"
+    "  --journey FILE         write the Hero's journey to FILE, of a replay too: where the player\n"
+    "                         was and what happened, for a map (docs/JOURNEY.md)\n"
     "  --audio-wav FILE       write everything the sound cards play to a WAV file (44100 Hz)\n"
     "  --ail-log FILE         log every AIL call and driver service\n"
     "  --hw-log FILE          log every register write and MIDI byte the drivers make\n"
@@ -239,6 +242,8 @@ static const char help_text[] =
     "  --no-recording         do not record this session (by default each session's inputs go\n"
     "                         to recordings/ in the home directory, the newest five kept, so\n"
     "                         that a crash can be replayed)\n"
+    "  --no-journey           do not log this session's journey (by default it goes to journeys/\n"
+    "                         in the home directory, all kept)\n"
     "  -v                     trace (also UW1PORT_TRACE=1)\n"
     "  -h, --help             this list\n"
     "\n"
@@ -337,6 +342,8 @@ int main(int argc, char *argv[])
     int n_on = 0, n_off = 0, enh_list = 0;
     int settings_list = 0;
     int cl_scale = 0, cl_aspect = 0, cl_integer = 0;   /* given on the command line: the settings file does not override them */
+    const char *journey_file = NULL;    /* --journey */
+    int journey = 1, playing;
     const char *input_script = NULL;    /* --input-script: keys and mouse at set times (inscript.c) */
     static char spec_buf[16];
 
@@ -388,6 +395,8 @@ int main(int argc, char *argv[])
         else if (!strcmp(a, "--audio-wav") && i + 1 < argc) wav = argv[++i];
         else if (!strcmp(a, "--no-audio")) audio_device = 0;
         else if (!strcmp(a, "--no-recording")) recording = 0;
+        else if (!strcmp(a, "--journey") && i + 1 < argc) journey_file = argv[++i];
+        else if (!strcmp(a, "--no-journey")) journey = 0;
         else if (!strcmp(a, "--settings-list")) settings_list = 1;
         else if (!strcmp(a, "--ail-log") && i + 1 < argc) ail_log = argv[++i];
         else if (!strcmp(a, "--hw-log") && i + 1 < argc) hw_log = argv[++i];
@@ -452,6 +461,7 @@ int main(int argc, char *argv[])
            screen reads them (settings_init) */
         char v[16];
         if (port_config_get(home, "recording", v, sizeof v) == 0 && !strcmp(v, "0")) recording = 0;
+        if (port_config_get(home, "journey", v, sizeof v) == 0 && !strcmp(v, "0")) journey = 0;
     }
     {
         /* the MT-32 ROMs (Exhume's sound/mt32roms.c): --mt32-roms (a folder, or a file in it),
@@ -524,7 +534,10 @@ int main(int argc, char *argv[])
     }
     vga_window_init();
     if (rp_request != 1 && rp_request != 2) rp_request = 0;   /* the port reads the world */
-    if (interactive && recording && rp_request == 0) port_blackbox_start(home);
+    playing = interactive && rp_request == 0;               /* a player's run; the black box makes it a recording */
+    if (playing && recording) port_blackbox_start(home);
+    /* a log that cannot be made stops only a run that asked for one */
+    if (journey_open(journey_file, home, playing && journey, replay, argv[0]) && journey_file) return 1;
     if (replay && copy_to_home(replay, home, "REPLAY.IN")) return 1;
     if (sound && write_uw_cfg(sound)) return 1;
     audio_config(wav, roms, audio_device && !cfg.hidden);
@@ -575,6 +588,7 @@ int main(int argc, char *argv[])
        runs and chunks, which only the game's own exit or a fault wrote before, so that a
        replay of it does not end at a stream it never got */
     port_blackbox_close(0);
+    if (journey_close() && !status) status = 4;     /* a replay that left its recording's log */
     if (getenv("UW1PORT_POS_LOG")) port_report_motion();
     return status;
 }

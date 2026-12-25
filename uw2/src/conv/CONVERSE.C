@@ -138,6 +138,9 @@ ready:
         return;
     }
     kill_all_effects();
+#ifndef __TURBOC__
+    port_journey_npc(JRN_TALK, talking_to);
+#endif
     newscr(4);
 }
 

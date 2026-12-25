@@ -746,6 +746,9 @@ void far punt_mouse_obj(void)
    returns to the level, square and heading saved in dream_pos, dream_x and dream_y. */
 void far punt_void(void)
 {
+#ifndef __TURBOC__
+    port_journey(JRN_WAKE, 0);
+#endif
     player->in_void = 0;
     player->sleepbits = 0;
     punt_mouse_obj();
@@ -770,6 +773,9 @@ void far go_void(void)
     int x;
     int y;
 
+#ifndef __TURBOC__
+    port_journey(JRN_DREAM, 0);
+#endif
     player->sleepbits = rand() % 4 + 2;
     player->in_void = 1;
     player->dream_x = OBJ_HOMEX(ThePlayer);
@@ -811,6 +817,9 @@ void far player_is_dead(void)
         {
             if (!OBJ_LONER(killer))
             {
+#ifndef __TURBOC__
+                port_journey(JRN_JAIL, 0);
+#endif
                 put_player_in_jail();
                 return;
             }
@@ -839,6 +848,9 @@ void far player_is_dead(void)
         player->quest_bytes[QB_PIT_RECORD] = 0;
         player->quest_bytes[QB_JOSPUR_DEBT] = 0;
     }
+#ifndef __TURBOC__
+    port_journey(JRN_DEATH, 0);
+#endif
     kill_all_effects();
     load_new_music(MUSIC_DEATH, 1);
     player_get_exp(-(int)(player->exp / 9));
@@ -857,6 +869,9 @@ void far player_is_dead(void)
         NewPlyFade = 3;
         if (ok)
         {
+#ifndef __TURBOC__
+            port_journey(JRN_RESURRECT, 0);
+#endif
             cFillFB(1);
             scroll_clear(1);
             game_sprint(0x169);         /* "You regain awareness in the cavern containing the pulsating blackrock gem." */

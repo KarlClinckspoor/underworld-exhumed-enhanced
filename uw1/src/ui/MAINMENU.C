@@ -228,6 +228,9 @@ void far real_start(int intro)
                 if (done) {
                     player_setup(0x20, 2, 1);
                     do_level_hacks(1, 0);
+#ifndef __TURBOC__
+                    port_journey(JRN_NEW, 0);
+#endif
                 }
             }
             break;

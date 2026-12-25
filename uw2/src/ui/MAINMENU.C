@@ -204,6 +204,9 @@ void far real_start(int intro)
                     do_level_hacks(1, 0);
                     preload_cr(0);
                     PreLoadCritPages();
+#ifndef __TURBOC__
+                    port_journey(JRN_NEW, 0);
+#endif
                 }
             }
             break;

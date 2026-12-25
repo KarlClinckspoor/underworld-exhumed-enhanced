@@ -254,6 +254,7 @@ char far RestoreGame(char slot)
                         PN.impact = 0;
                         fiz_update = 1;
                     }
+                    port_journey(JRN_RESTORE, slot);
 #endif
                     return 1;
                 }
@@ -301,6 +302,9 @@ int far SaveGame(char slot, char *desc)
             if (copy_dir(HomeDir, path)) {
                 scroll_print("\\0");
                 scroll_clear(1);
+#ifndef __TURBOC__
+                port_journey(JRN_SAVE, slot);
+#endif
                 return 1;
             }
         }

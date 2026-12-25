@@ -833,6 +833,9 @@ void far player_killed_a(struct Object far *npc)
     int exp;
 
     if (OBJ_MAJOR(npc) == MAJOR_CREATURE) {
+#ifndef __TURBOC__
+        port_journey_npc(JRN_KILL, npc);
+#endif
         set_screen_frame(4, 2);
         set_new_music(MUSIC_VICTORY);
         exp = Creature[npc->id & ID_INMAJOR].exp;

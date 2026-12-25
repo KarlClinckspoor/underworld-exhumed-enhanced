@@ -827,6 +827,9 @@ void far player_is_dead(void)
         ThePlayer->hp = 4;
         return;
     }
+#ifndef __TURBOC__
+    port_journey(JRN_DEATH, 0);
+#endif
     seg014_1DC5_C7C();
     load_new_music(MUSIC_DEATH, 1);
     player_get_exp(-(int)(player->exp >> 3));
@@ -867,6 +870,9 @@ void far player_is_dead(void)
         NewPlyFade = 3;
         if (ok)
         {
+#ifndef __TURBOC__
+            port_journey(JRN_RESURRECT, 0);
+#endif
             runcutscene(0x102);
             cFillFB(0xF1);
             scroll_clear(1);

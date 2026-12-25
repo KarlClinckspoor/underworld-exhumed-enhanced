@@ -2,6 +2,10 @@
 
 For players. Each release's notes are drafted from here. Releases are tagged `uw1-vX.Y.Z`.
 
+## Unreleased
+
+- **New:** the Hero's journey. The port logs where you went, square by square, and what happened on the way (items gained and lost, kills, deaths, teleports, saves) to `journeys/` in the home folder, and the Ultima Cartographer can draw it on its maps. Turn it off with the settings screen's "Hero's journey log" or `--no-journey`. See [docs/JOURNEY.md](../docs/JOURNEY.md).
+
 ## 1.0.7 (22 December 2026)
 
 - Fast diagonal movement and rebounds from walls now match the original DOS calculations.

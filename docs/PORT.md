@@ -28,3 +28,5 @@ Single routines are tested on inputs no session gives them by the routine fuzzin
 ## The black box
 
 A player's run of a port records its session to `recordings/` in the port's home folder (the newest five are kept). If the game crashes or misbehaves, that folder replays the session exactly: `python3 exhume/tools/replay.py --config uwN/exhume.toml port RECORD.OUT OUT`, or for UW2 `uw2/tools/replay.py port ...`. A bug report with that folder attached is reproducible here, and becomes a test.
+
+Beside it the port logs the Hero's journey, the squares visited and what happened there, to `journeys/`; a replay is checked against that log. See [JOURNEY.md](JOURNEY.md).

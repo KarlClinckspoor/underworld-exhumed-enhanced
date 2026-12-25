@@ -395,6 +395,9 @@ void far real_death(int how)
     unsigned char pal[0x300];
     int scr;
 
+#ifndef __TURBOC__
+    if (how != 1) port_journey(JRN_ENDING, 0);
+#endif
     pmouseHandled = 0;
     mouse_freereign();
     while (mouse_get_input() > -1)
@@ -472,6 +475,9 @@ unsigned char far new_player_pos(void)
         NewPlayerX = x;
         NewPlayerY = y;
         player_setup(NewPlayerX, NewPlayerY, 1);
+#ifndef __TURBOC__
+        port_journey(JRN_TELEPORT, 0);
+#endif
         if (NewPlyFade & 2) {
             render_FB();
             fadein3d(curvrad);

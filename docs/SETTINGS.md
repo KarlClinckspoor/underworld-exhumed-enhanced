@@ -76,6 +76,7 @@ One switch for each fix the game has, all off by default: changes that correct a
 | Game folder | The folder holding your copy of the game. A folder that is not the game is refused and the old one stays | `data` | next start | `--data DIR` (kept) |
 | Record sessions | Each session's inputs go to `recordings/` in the home folder (the newest five are kept), so a crash can be replayed | `recording` | next start | `--no-recording` (this run only) |
 | Show this at start | Opens this screen before the game starts | `settings-at-start` | next start | none |
+| Hero's journey log | Logs where you went and what happened to `journeys/` in the home folder, for a map ([JOURNEY.md](JOURNEY.md)). All are kept | `journey` | next start | `--no-journey` (this run only); `--journey FILE` logs to FILE |
 
 ## The command line and the file
 

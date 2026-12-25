@@ -147,6 +147,9 @@ void far TalkTo(struct Object far *thing)
         scroll_print(get_string(STR_CONV | 1));  /* "You get no response.\n" */
         return;
     }
+#ifndef __TURBOC__
+    port_journey_npc(JRN_TALK, talking_to);
+#endif
     newscr(4);
 }
 
