@@ -269,16 +269,22 @@ def read_log(path):
     each run (count, value), a SOUND run (count, value, moment) from version 3 (version 4's
     repeats expanded), and the call count the recording stopped at."""
     d = open(path, 'rb').read()
-    if d[:4] != b'UW2R' or d[4] not in (2, 3, 4, 5): raise SystemExit(f'{path}: not a version 2 to 5 recording')
+    if d[:4] != b'UW2R' or d[4] not in (2, 3, 4, 5, 6, 7): raise SystemExit(f'{path}: not a version 2 to 7 recording')
     ver = d[4]
     stop = struct.unpack_from('<I', d, 8)[0]
-    data = {}; p = 12
+    data = {}; cheats = []; p = 12
     while p + 3 <= len(d):
         s, n = d[p], struct.unpack_from('<H', d, p + 1)[0]; p += 3
+        if s == 10:                    # format 6 and 7: a cheat, the safe point it ran at and its text
+            cheats.append((struct.unpack_from('<I', d, p)[0], d[p + 4:p + n].decode('ascii', 'replace'))); p += n
+            continue
         data.setdefault(s, bytearray()).extend(d[p:p + n]); p += n
-    out = {}
+    out = {'CHEAT': cheats} if ver == 6 or cheats else {}
     for s, b in data.items():
-        if s == 9:                     # format 5: the enhancements, names comma-separated
+        if s == 11:                    # format 7: a mod's start level and square, a line each
+            out['START'] = b.decode('ascii', 'replace').splitlines()
+            continue
+        if s == 9:                     # format 5 to 7: the enhancements, names comma-separated
             out['ENH'] = [x for x in b.decode('ascii', 'replace').split(',') if x]
             continue
         runs = []; q = 0; t = 0
@@ -316,6 +322,8 @@ def log_summary(path):
     for k, v in runs.items():
         if k == 'MISC': parts.append('MISC ' + ' '.join(f'{a}:{b:X}' for a, b in v)); continue
         if k == 'ENH': parts.append('enhancements ' + (', '.join(v) or 'none')); continue   # names (format 5), not runs
+        if k == 'START': parts.append('start ' + ', '.join(v)); continue
+        if k == 'CHEAT': parts.append(f'{len(v)} cheats'); continue
         parts.append(f'{k} {sum(r[0] for r in v)} calls in {len(v)} runs')
     keys = [r for c, r in runs.get('KEY', []) if r]
     if keys: parts.append('keys ' + ' '.join(f'{k:04X}' for k in keys))
@@ -521,8 +529,12 @@ STAGE = None   # --stage DIR: files (a saved game) put into the game's directory
 
 def dos_can_replay(rec):
     """(True, '') if the DOS build can replay recording rec; else (False, why). A format 5
-    recording was made in the port with enhancements, which DOS does not have."""
+    recording was made in the port with enhancements, and a format 7 one with a mod's start
+    (Exhume's runtime/port/sys/mods.c), which DOS does not have."""
     d = open(rec, 'rb').read(15)
+    if len(d) >= 5 and d[4] == 7:
+        start = ', '.join(read_log(rec)[0].get('START', []))
+        return False, f'{rec} was recorded in the port with a mod\'s start ({start or "none read"}); DOS cannot replay it'
     if len(d) >= 5 and d[4] == 6:
         return False, f'{rec} was recorded in the port with a test\'s cheats (format 6); DOS cannot replay it'
     if len(d) >= 5 and d[4] == 5:
@@ -535,10 +547,10 @@ def dos_can_replay(rec):
 
 
 def is_cheats(rec):
-    """Whether recording rec was made with a test's cheats (format 6), which the port replays
-    only with EXHUME_TEST_CHEATS=1 (from Exhume's tools/replay.py)."""
+    """Whether recording rec was made with a test's cheats (format 6, or 7 with cheats in it),
+    which the port replays only with EXHUME_TEST_CHEATS=1 (from Exhume's tools/replay.py)."""
     with open(rec, 'rb') as f: d = f.read(5)
-    return len(d) == 5 and d[4] == 6
+    return len(d) == 5 and (d[4] == 6 or d[4] == 7 and 'CHEAT' in read_log(rec)[0])
 
 
 def run_dos(out, rec=None, steps=(), timeout=900, cfg=None, stage=None, log=None, backend=None, exe=None):
