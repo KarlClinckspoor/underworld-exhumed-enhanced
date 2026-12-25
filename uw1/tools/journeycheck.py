@@ -7,10 +7,10 @@ player's, recordings/STAMP/RECORD.OUT, with --journey into journeys/STAMP.jsonl.
 whole: a header naming its fields, a new game first, each step onto a square beside the last, and
 things picked up. Replayed again, the recording is checked against the log: it must match and the
 port exit 0; with one entry of the log altered, it must say where the replay differs and exit 4.
-A log is never written over. A player's own run logs its game to journeys/, under the name of its
-recording; one that starts no game, or has --no-journey, leaves no log."""
+A log is never written over. A player's run is set to log, and leaves no log when it starts no
+game; with --no-journey it is not. How a game's log is named and begun is checked without the
+game (tools/journeylogcheck.py at the top of the repository), so nothing here plays on a clock."""
 import json, os, shutil, subprocess, sys, tempfile
-from concurrent.futures import ThreadPoolExecutor
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
 from exhume import EXHUME
 sys.path.insert(0, os.path.join(EXHUME, 'tools'))
@@ -66,29 +66,23 @@ def main():
         code, said = replay('altered')
         check(f'with entry {n} altered, the replay says so and exits 4', code == 4 and f'DIFFERS from its recording at entry {n}' in said, (code, said))
 
-        # a player's run (a window, on SDL's dummy drivers), in a home of its own
+        # a player's run (a window, on SDL's dummy drivers), in a home of its own. No keys, so no
+        # game: how a game's log is named and begun is ../tools/journeylogcheck.py's
         env = R.port_env(); env.update(SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
-        def play(name, ms, *extra):
+        def play(name, *extra):
             home = os.path.join(work, name); os.makedirs(home)
             open(os.path.join(home, GAME + 'port.cfg'), 'w').write('settings-at-start=0\n')
-            subprocess.run([PORT, '--data', R.DATA, '--home', home, '--sound', '0,0', '--exit-after', str(ms), *extra],
+            subprocess.run([PORT, '--data', R.DATA, '--home', home, '--sound', '0,0', '--exit-after', '1500', *extra],
                            capture_output=True, env=env, timeout=120)
-            return tuple(sorted(os.listdir(os.path.join(home, d))) if os.path.isdir(os.path.join(home, d)) else None
-                         for d in ('journeys', 'recordings'))
-        logs, _ = play('menu', 1500)
-        check('a player\'s run that starts no game leaves no log', logs == [], logs)
-        script = os.path.join(work, 'newgame.script')       # Create Character, every default, the name a, Yes
-        open(script, 'w').write('\n'.join(['9000 key esc', '12000 key esc', '15000 key enter'] +
-            [f'{t} key enter' for t in range(18000, 33000, 2000)] + ['34000 key a', '36000 key enter', '38000 key enter']) + '\n')
-        with ThreadPoolExecutor(2) as pool:                 # they play in real time: both at once
-            on = pool.submit(play, 'newgame', 48000, '--input-script', script)
-            no = pool.submit(play, 'off', 48000, '--input-script', script, '--no-journey')
-            (logs, recs), (none, _) = on.result(), no.result()
-        check('a player\'s run that starts one logs it, under its recording\'s name', bool(recs) and logs == [r + '.jsonl' for r in recs], (logs, recs))
-        if logs:
-            first = open(os.path.join(work, 'newgame', 'journeys', logs[0])).read().splitlines()[1:2]
-            check('and that log begins with the new game', bool(first) and json.loads(first[0])[0] == 'new', first)
-        check('--no-journey leaves no log', not none, none)
+            d = os.path.join(home, 'journeys')
+            return sorted(os.listdir(d)) if os.path.isdir(d) else None
+        logs = play('menu')
+        check('a player\'s run is set to log, and one that starts no game leaves no log', logs == [], logs)
+        logs = play('off', '--no-journey')
+        check('--no-journey: it is not', logs is None, logs)
+        r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.dirname(here)), 'tools', 'journeylogcheck.py'), GAME],
+                           capture_output=True, text=True)
+        check('a game\'s log: under its recording\'s name, from the first entry, never over another', r.returncode == 0, r.stdout + r.stderr)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print(f'journeycheck: {len(bad)} failed' if bad else 'journeycheck: all passed')
