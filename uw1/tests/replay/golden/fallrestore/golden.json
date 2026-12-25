@@ -11,7 +11,7 @@
  },
  "stage": null,
  "replay_build": {
-  "exe_sha256": "d65d1b4bcbb0cf935e3e40c650eecf11c867cd152fb0877bcc673dc4b135beb0"
+  "exe_sha256": "ba4c220499747af04947da24a1e32696d8afa93933a7bb4d713e74333f971f09"
  },
  "dos": {
   "backend": "dosbox-x",
